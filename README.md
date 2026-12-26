@@ -1,3 +1,20 @@
+## Patched Fork — Dec 2026 SideStore Sign-In Fixes
+
+> **Download:** [LiveContainer+SideStore.ipa (`nightly`)](https://github.com/CandyIsaChad/LiveContainer/releases/download/nightly/LiveContainer%2BSideStore.ipa)
+
+This fork bundles a patched `SideStore.ipa` built from [`CandyIsaChad/SideStore`](https://github.com/CandyIsaChad/SideStore), [`CandyIsaChad/SideSign`](https://github.com/CandyIsaChad/SideSign), and [`CandyIsaChad/AnisetteKit`](https://github.com/CandyIsaChad/AnisetteKit) to fix the December 2026 Apple Account sign-in failures inside LiveContainer + SideStore:
+
+- **Fixes `-20970` ("Your account information was entered incorrectly"):** sends `"capp": "Xcode"` in GrandSlam `cpd` plus `X-Apple-Client-App-Name: Xcode` and `X-Apple-I-Client-Bundle-Id: com.apple.dt.Xcode` on auth and provisioning requests (Apple began rejecting `init` requests without a client app name on Dec 25, 2026, before checking credentials).
+- **Works around `-29004` ("Possible environment mismatch"):** automatically rotates `identifier`, `adi.pb`, and the Anisette cache up to 40 times on `-29004` before 2FA/repair starts (Apple began rejecting ~11/12 newly provisioned identities around Dec 21–26, 2026). On a tested login against a local macOS Anisette server, Apple rejected 19 identities and accepted the 20th in ~69 seconds.
+- **Fixes V3 Anisette provisioning & encoding mismatches:** Base64-encodes V3 `identifier` instead of hex (`SideStore#1778`), aligns provisioning headers with `isideload` (`sha256(identifier)` for `X-Apple-I-MD-LU`, lowercase `X-Mme-Device-Id`, `Accept: text/x-xml-plist`, `X-Xcode-Version`, `X-Apple-App-Info`), preserves `X-Apple-I-MD-RINFO` from `/v3/get_headers`, sanitizes `<macOS;` -> `<Mac OS X;`, adds ODA-to-remote fallback, and rotates `identifier` on `Reset adi.pb`.
+
+### Notes
+- First sign-in may take ~30–90 seconds (faster with a responsive Anisette v3 server) while rejected identities are rotated automatically. Once Apple accepts one, it stays cached.
+- Upstream references: [SideStore#1778](https://github.com/SideStore/SideStore/issues/1778), [SideStore#1809](https://github.com/SideStore/SideStore/pull/1809), [AltSign#68](https://github.com/rileytestut/AltSign/pull/68), [AltStore#1920](https://github.com/altstoreio/AltStore/pull/1920), [Cartouche#603](https://github.com/cartouche-app/Cartouche/issues/603), [SideInstaller v2.7.1](https://github.com/FrizzleM/SideInstaller/releases/tag/v2.7.1), [Sank6#36](https://github.com/Sank6/iCloud-Keychain-for-Linux/issues/36).
+- `LiveContainer+SideStore.ipa` on `nightly` was repacked locally from the `build-intel` CI-built `SideStore.ipa` (same Mach-O `dylibify` conversion and app metadata updates) while macOS arm64 GitHub Actions runners were queue-starved.
+
+---
+
 <div align="center">
    <img width="217" height="217" src="./screenshots/livecontainer_icon.png" alt="Logo">
 </div>
